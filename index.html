@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <title>經彩青春協奏曲－月經教育小測驗（高中版）</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #f5f5f5;
+    }
+
+    .quiz-container {
+      background: #ffffff;
+      padding: 24px;
+      border-radius: 16px;
+      max-width: 720px;
+      width: 100%;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+    }
+
+    h1 {
+      margin-top: 0;
+      margin-bottom: 8px;
+      font-size: 1.4rem;
+      text-align: center;
+    }
+
+    .subtitle {
+      margin: 0 0 16px 0;
+      font-size: 0.9rem;
+      color: #666;
+      text-align: center;
+    }
+
+    .progress {
+      font-size: 0.9rem;
+      color: #555;
+      margin-bottom: 8px;
+    }
+
+    .question {
+      font-size: 1.05rem;
+      font-weight: 600;
+      margin-bottom: 16px;
+      line-height: 1.5;
+    }
+
+    .options {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    @media (min-width: 720px) {
+      .options {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .option-btn {
+      padding: 10px 12px;
+      border-radius: 999px;
+      border: 1px solid #ddd;
+      background: #fafafa;
+      text-align: left;
+      cursor: pointer;
+      font-size: 0.95rem;
+      transition: background 0.15s ease, transform 0.05s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .option-label {
+      font-weight: 600;
+      color: #555;
+      flex-shrink: 0;
+    }
+
+    .option-text {
+      flex: 1;
+      color: #333;
+    }
+
+    .option-btn:hover:not(.disabled) {
+      background: #f0f7ff;
+      border-color: #c5ddff;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.04);
+    }
+
+    .option-btn.disabled {
+      cursor: default;
+      opacity: 0.9;
+    }
+
+    .option-btn.correct {
+      background: #e6f6ec;
+      border-color: #5cb85c;
+    }
+
+    .option-btn.incorrect {
+      background: #fdecea;
+      border-color: #f0a19a;
+    }
+
+    .feedback {
+      min-height: 40px;
+      font-size: 0.95rem;
+      margin-bottom: 16px;
+    }
+
+    .feedback-message {
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .feedback-message.correct {
+      color: #3c763d;
+    }
+
+    .feedback-message.incorrect {
+      color: #a94442;
+    }
+
+    .feedback-detail {
+      color: #555;
+      line-height: 1.5;
+    }
+
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .next-btn, .restart-btn {
+      padding: 10px 16px;
+      border-radius: 999px;
+      border: none;
+      font-size: 0.95rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s ease, transform 0.05s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+    }
+
+    .next-btn {
+      background: #ec4899;
+      color: #ffffff;
+    }
+
+    .next-btn:disabled {
+      opacity: 0.5;
+      cursor: default;
+      box-shadow: none;
+      transform: none;
+    }
+
+    .next-btn:not(:disabled):hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 10px rgba(236, 72, 153, 0.3);
+    }
+
+    .restart-btn {
+      background: #e5e7eb;
+      color: #111827;
+    }
+
+    .restart-btn:hover {
+      background: #d1d5db;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+    }
+
+    .summary {
+      display: none;
+      text-align: center;
+    }
+
+    .summary-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .summary-stats {
+      margin-bottom: 12px;
+      font-size: 1rem;
+      line-height: 1.6;
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="quiz-container">
+    <h1>經彩青春協奏曲－月經教育小測驗</h1>
+    <p class="subtitle">一題一題來，練習理解身體、情緒與月經相關的健康知識。</p>
+
+    <!-- 測驗區 -->
+    <div id="quiz-area">
+      <div class="progress" id="progress"></div>
+      <div class="question" id="question"></div>
+      <div class="options" id="options"></div>
+      <div class="feedback" id="feedback"></div>
+      <div class="footer">
+        <div></div>
+        <button id="next-btn" class="next-btn" disabled>下一題 ▶</button>
+      </div>
+    </div>
+
+    <!-- 結果區 -->
+    <div id="summary-area" class="summary">
+      <div class="summary-title">本題組作答完成！</div>
+      <div class="summary-stats" id="summary-stats"></div>
+      <button id="restart-btn" class="restart-btn">再玩一次這一組</button>
+    </div>
+  </div>
+
+  <script>
+    // ===== 經彩青春協奏曲－月經教育小測驗 =====
+    const questions = [
+      {
+        text: "1. 多數人月經週期約 21～35 天，連續記錄至少 6 個週期主要是為了？",
+        options: [
+          "保證月經不會早晚",
+          "推估下次月經時間",
+          "讓週期變短又規律",
+          "減少經血量與經痛"
+        ],
+        correctIndex: 1,
+        explanation: "記錄週期是為了「看趨勢」：幫助推估下次可能來的時間，也能早點發現是否有明顯不規則，方便與醫師討論。"
+      },
+      {
+        text: "2. 為了學測常熬夜、三餐亂吃，連續兩個月月經大亂，最可能原因是？",
+        options: [
+          "天氣變化影響體溫",
+          "壓力與營養不良影響荷爾蒙",
+          "高中生月經本來就會亂",
+          "喝水太少經血排不出來"
+        ],
+        correctIndex: 1,
+        explanation: "長期壓力大、睡眠不足、營養不均，會干擾內分泌系統，進而影響月經週期與經血量。"
+      },
+      {
+        text: "3. 下列哪一個最符合「經前症候群」的描述？",
+        options: [
+          "月經結束後一週才不舒服",
+          "只要心情不好就算",
+          "月經來前約一週身心不適",
+          "只在月經第一天才會出現"
+        ],
+        correctIndex: 2,
+        explanation: "經前症候群指的是「月經來之前」因荷爾蒙變化出現的一連串身心症狀，而不是月經後或任何時候的心情差。"
+      },
+      {
+        text: "4. 想健康緩解經期不適，下列哪一項做法最不適合？",
+        options: [
+          "追劇到半夜再補眠",
+          "少吃過鹹、咖啡、過甜",
+          "做冥想或肌肉放鬆練習",
+          "白天曬太陽幫助穩定情緒"
+        ],
+        correctIndex: 0,
+        explanation: "熬夜會讓身體更疲累、荷爾蒙更不穩定，反而可能讓經痛、情緒起伏更嚴重。規律睡眠是調整經期不適的關鍵之一。"
+      },
+      {
+        text: "5. 關於生理期間的運動與游泳，下列何者正確？",
+        options: [
+          "一定要完全停止運動",
+          "依身體狀況選擇溫和運動",
+          "經血多時只穿內褲就好",
+          "不論如何都不能游泳"
+        ],
+        correctIndex: 1,
+        explanation: "生理期不必完全禁止運動，可以依自己感受調整強度，例如伸展、瑜珈、慢走等，反而有助於血液循環與情緒穩定。"
+      },
+      {
+        text: "6. 關於衛生棉條、月亮杯等生理用品，下列敘述何者最恰當？",
+        options: [
+          "注意包裝上的醫療器材許可證",
+          "網路評價高就一定安全",
+          "朋友用剩的可以直接用",
+          "說明書太長不用看"
+        ],
+        correctIndex: 0,
+        explanation: "這類用品屬於醫療器材，選購時要看清楚有無合法許可證與來源，並遵照說明書使用，才比較安全。"
+      },
+      {
+        text: "7. 生理期間常覺得頭暈、沒力，被診斷為輕微貧血，較合適的飲食是？",
+        options: [
+          "多吃瘦牛肉、紫菜、堅果等高鐵食物",
+          "喝很多加料手搖飲補糖",
+          "每天吃鹽酥雞補「元氣」",
+          "只吞維他命 C 不用吃正餐"
+        ],
+        correctIndex: 0,
+        explanation: "貧血需要補充含鐵食物，再搭配適量維他命 C 幫助吸收，而不是只吃高油高糖或只吃保健品。"
+      },
+      {
+        text: "8. 聯合國永續發展目標談到健康與性別平權，下列哪一句最呼應月經教育精神？",
+        options: [
+          "月經只是私事與社會無關",
+          "只有有月經的人才需關心",
+          "消除月經貧窮與污名是大家的責任",
+          "只要提供便宜生理用品就好"
+        ],
+        correctIndex: 2,
+        explanation: "月經牽涉健康、教育與性別平權，讓每個人都能取得安全用品、免於歧視，是整個社會需要一起面對的議題。"
+      },
+      {
+        text: "9. 下列何者最接近「月經貧窮（period poverty）」的意義？",
+        options: [
+          "月經來時情緒低落覺得自己很窮",
+          "社會對月經沒興趣不想談",
+          "因經濟或社會因素無法取得足夠安全用品",
+          "買太多牌子的衛生棉而破產"
+        ],
+        correctIndex: 2,
+        explanation: "月經貧窮指的是因為錢或社會環境的限制，沒辦法穩定取得安全、合適的生理期用品，也可能影響上學與生活。"
+      },
+      {
+        text: "10. 發現同學因生理期肚子很痛、臉色蒼白，下列做法最適合表達關心？",
+        options: [
+          "說「月經而已」要她硬撐",
+          "叫她喝冰飲料「降火氣」",
+          "協助安排休息空間並提供熱源",
+          "拍她肚子叫她「加油」"
+        ],
+        correctIndex: 2,
+        explanation: "尊重對方感受、提供實際協助（安靜空間、熱水袋、陪同就醫等），才是真正的支持，而不是否定或開玩笑。"
+      }
+    ];
+
+    // ===== 主要程式邏輯 =====
+    let currentIndex = 0;
+    let correctCount = 0;
+    let answered = false;
+
+    const progressEl = document.getElementById("progress");
+    const questionEl = document.getElementById("question");
+    const optionsEl = document.getElementById("options");
+    const feedbackEl = document.getElementById("feedback");
+    const nextBtn = document.getElementById("next-btn");
+    const quizArea = document.getElementById("quiz-area");
+    const summaryArea = document.getElementById("summary-area");
+    const summaryStatsEl = document.getElementById("summary-stats");
+    const restartBtn = document.getElementById("restart-btn");
+
+    function renderQuestion() {
+      const q = questions[currentIndex];
+      answered = false;
+      nextBtn.disabled = true;
+      feedbackEl.innerHTML = "";
+
+      progressEl.textContent = `第 ${currentIndex + 1} 題，共 ${questions.length} 題`;
+      questionEl.textContent = q.text;
+
+      optionsEl.innerHTML = "";
+      const labels = ["A", "B", "C", "D"];
+      q.options.forEach((opt, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "option-btn";
+        btn.dataset.index = idx;
+
+        const labelSpan = document.createElement("span");
+        labelSpan.className = "option-label";
+        labelSpan.textContent = labels[idx] + ".";
+
+        const textSpan = document.createElement("span");
+        textSpan.className = "option-text";
+        textSpan.textContent = opt;
+
+        btn.appendChild(labelSpan);
+        btn.appendChild(textSpan);
+
+        btn.addEventListener("click", () => handleAnswer(idx));
+        optionsEl.appendChild(btn);
+      });
+
+      if (currentIndex === questions.length - 1) {
+        nextBtn.textContent = "看結果 ▶";
+      } else {
+        nextBtn.textContent = "下一題 ▶";
+      }
+    }
+
+    function handleAnswer(selectedIndex) {
+      if (answered) return;
+      answered = true;
+
+      const q = questions[currentIndex];
+      const buttons = optionsEl.querySelectorAll(".option-btn");
+      buttons.forEach(btn => {
+        btn.classList.add("disabled");
+        const idx = Number(btn.dataset.index);
+        if (idx === q.correctIndex) {
+          btn.classList.add("correct");
+        }
+      });
+
+      const selectedBtn = optionsEl.querySelector(`.option-btn[data-index="${selectedIndex}"]`);
+
+      const isCorrect = selectedIndex === q.correctIndex;
+      if (isCorrect) {
+        correctCount += 1;
+        selectedBtn.classList.add("correct");
+      } else {
+        selectedBtn.classList.add("incorrect");
+      }
+
+      const msg = document.createElement("div");
+      msg.className = "feedback-message " + (isCorrect ? "correct" : "incorrect");
+      msg.textContent = isCorrect ? "✓ 回答正確！" : "✗ 回答不正確。";
+
+      const detail = document.createElement("div");
+      detail.className = "feedback-detail";
+      detail.textContent = q.explanation;
+
+      feedbackEl.innerHTML = "";
+      feedbackEl.appendChild(msg);
+      feedbackEl.appendChild(detail);
+
+      nextBtn.disabled = false;
+    }
+
+    function showSummary() {
+      const total = questions.length;
+      const wrong = total - correctCount;
+      const rate = Math.round((correctCount / total) * 100);
+
+      quizArea.classList.add("hidden");
+      summaryArea.style.display = "block";
+
+      summaryStatsEl.innerHTML =
+        `本題組共 ${total} 題，你答對 <strong>${correctCount}</strong> 題，` +
+        `答錯 <strong>${wrong}</strong> 題，正確率約為 <strong>${rate}%</strong>。<br>` +
+        (rate === 100
+          ? "太強了！你對月經相關知識與同理支持都非常熟悉。"
+          : rate >= 70
+          ? "表現很棒，再回頭看看出錯的題目，就能讓自己更熟悉身體訊號與照顧方法。"
+          : "沒關係，這份測驗是在幫你看見可以再補強的地方，搭配教材慢慢練習就很好。");
+    }
+
+    nextBtn.addEventListener("click", () => {
+      if (currentIndex < questions.length - 1) {
+        currentIndex += 1;
+        renderQuestion();
+      } else {
+        showSummary();
+      }
+    });
+
+    restartBtn.addEventListener("click", () => {
+      currentIndex = 0;
+      correctCount = 0;
+      summaryArea.style.display = "none";
+      quizArea.classList.remove("hidden");
+      renderQuestion();
+    });
+
+    // 初始化
+    renderQuestion();
+  </script>
+</body>
+</html>
